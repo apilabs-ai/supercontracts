@@ -5,6 +5,8 @@ The service evaluates policies and approvals before it invokes protected API or
 MCP actions. This package contains only client configuration and workflow
 guidance; it does not contain server code, tokens, or provider credentials.
 
+Webhook workflow authoring uses `list_webhook_endpoints` for the endpoint ARN, `save_contract` for YAML, `manage_workflow` for registration and activation, and `list_workflows` for status. Saving YAML does not activate it.
+
 ## Setup
 
 1. In apilabs-ai, create a personal MCP token in **Auth Vault → MCP Access Tokens**.
