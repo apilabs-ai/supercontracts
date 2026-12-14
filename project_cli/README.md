@@ -1,6 +1,6 @@
-# ApiLabs Project CLI
+# apilabs.ai Project CLI
 
-The ApiLabs CLI registers a project folder from your computer in your ApiLabs account. The project appears in **Explorer → Projects**, where you can open it and run its contracts. The CLI uploads the project package; it does not run contracts on your computer.
+The apilabs.ai CLI registers a project folder from your computer in your apilabs.ai account. The project appears in **Explorer → Projects**, where you can open it and run its contracts. The CLI uploads the project package; it does not run contracts on your computer.
 
 ## Install
 
@@ -21,7 +21,7 @@ apilabs auth status
 apilabs project add ./employee-onboarding
 ```
 
-`auth login` opens the normal ApiLabs website in your browser. Sign in with Google or email and allow CLI access. The browser returns a one-time code to the CLI on your computer. Your CLI session lasts up to 30 days; `apilabs auth logout` ends it early.
+`auth login` opens the apilabs.ai website in your browser. Sign in with Google or email and allow CLI access. The browser returns a one-time code to the CLI on your computer. Your CLI session lasts up to 30 days; `apilabs auth logout` ends it early.
 
 The project folder must contain a `project.json` manifest and at least one YAML contract under `supercontracts/`. It may contain an optional skill under `skills/<name>/SKILL.md`. For example:
 
@@ -62,4 +62,4 @@ apilabs project update ./employee-onboarding --project arn:apilabs:project:<id>
 
 `project delete` deletes the **hosted** Explorer project and its generated run folders after confirmation. It does not delete your local folder. Past run records remain in Results, but links to files inside the deleted project may no longer work.
 
-Use the ApiLabs website or MCP tools to run a registered project. The first CLI release does not include `project run`.
+Use the apilabs.ai website or MCP tools to run a registered project. The first CLI release does not include `project run`.
