@@ -55,6 +55,8 @@ http://127.0.0.1:8080/mcp
 
 ## Documentation
 
+To register and manage a local project folder from your terminal, see the [ApiLabs Project CLI guide](./project_cli/README.md).
+
 ### 🚀 Quick Start
 
 - [What are SuperContracts?](./quick_start/what-are-supercontracts.md)
