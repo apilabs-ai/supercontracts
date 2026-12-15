@@ -15,7 +15,9 @@ guidance; it does not contain server code, tokens, or provider credentials.
 The configured endpoint is `https://mcp.apilabs.ai/mcp` using Streamable HTTP.
 Claude sends the configured personal token to this endpoint in the `Authorization: Bearer` header for authenticated MCP requests.
 
-To work with a project, use `list_projects` and `get_project`, then `run_project` to run its default or another selected contract. `get_run` shows the result; `list_project_runs` lists recent runs. The MCP service also provides project creation, file editing, skill retrieval, and cancellation tools. See [Projects and nested SuperContracts](../../projects/README.md) for the manifest and YAML syntax. `SKILL.md` is optional guidance for the AI client and is not executed by SuperContracts.
+For a new task, ask the AI client to call `get_guide` first. The guide helps choose a standalone contract, a project with one or several independent contracts, an orchestrated project, a Guardrail, a webhook workflow, or scheduling. `get_template` returns starter files for all of these except scheduling, which is configured in the UI. The starter files contain placeholders and need review and validation before use.
+
+To work with an existing project, use `list_projects` and `get_project`, then `run_project` to run its default or another selected contract. `get_run` shows the result; `list_project_runs` lists recent runs. The MCP service also provides project creation, file editing, skill retrieval, and cancellation tools. See [Projects and nested SuperContracts](../../projects/README.md) for the manifest and YAML syntax. `SKILL.md` is optional guidance for the AI client and is not executed by SuperContracts.
 
 ## VS Code and GitHub Copilot
 
