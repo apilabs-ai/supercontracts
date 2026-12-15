@@ -178,8 +178,9 @@ When a saved API contract is run with its `connection_id`, artifacts can include
 | [`plugins/supercontracts-mcp/`](./plugins/supercontracts-mcp/) | Portable MCP plugin and reusable client workflow skills |
 | [`api-testing-supercontracts/`](./api-testing-supercontracts/) | Provider-focused API test suites |
 | [`mcp_downloads/`](./mcp_downloads/) | Optional local MCP bridge downloads and setup guide |
-| [`apilabs-supercontracts-spec.yml`](./apilabs-supercontracts-spec.yml) | SuperContracts specification |
-| [`supercontracts-expression-grammar.md`](./supercontracts-expression-grammar.md) | Expression grammar reference |
+| [`apilabs-supercontracts-spec.md`](./apilabs-supercontracts-spec.md) | Current supported SuperContracts authoring reference |
+| [`supercontracts-expression-grammar.md`](./supercontracts-expression-grammar.md) | Current supported expression reference |
+| [Earlier DSL design drafts](./design/README.md) | Historical proposals and older status labels |
 
 ## Troubleshooting
 
@@ -222,7 +223,7 @@ The demo shows a contract run from an AI IDE, saved response/run artifacts, and 
 
 ## Specification and license
 
-- [SuperContracts specification](./apilabs-supercontracts-spec.yml)
+- [Current SuperContracts specification](./apilabs-supercontracts-spec.md)
 - [Expression grammar](./supercontracts-expression-grammar.md)
 - Licensed under [Apache-2.0](./LICENSE)
 
