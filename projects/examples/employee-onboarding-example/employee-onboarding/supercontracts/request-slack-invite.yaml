@@ -1,0 +1,49 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+
+run: request_slack_invite
+
+# On Slack Free this posts a request to an admin; it does not grant access.
+api:
+  name: Slack Web API
+  version: v1
+  base_url: https://slack.com
+auth:
+  type: bearer
+  in: header
+  secret_arn: REPLACE_WITH_SLACK_AUTH_VAULT_SECRET_ARN
+
+run_inputs:
+  employee_email: {type: string, required: true}
+  employee_name: {type: string, required: true}
+  github_username: {type: string, required: true}
+  jira_account_id: {type: string, required: true}
+  github_invitation_status: {type: number, required: true}
+  admin_channel_id: {type: string, required: true}
+
+routes:
+  post_request:
+    method: POST
+    path: /api/chat.postMessage
+    headers:
+      Accept: application/json
+      Content-Type: application/json
+
+flows:
+  request_slack_invite:
+    steps:
+      - step: post_request
+        action: post_request
+        inputs:
+          body:
+            channel: "{input.admin_channel_id}"
+            text: "Please manually invite {input.employee_name} ({input.employee_email}) to this Slack workspace. Jira account: {input.jira_account_id}. GitHub user: {input.github_username}; invitation HTTP status: {input.github_invitation_status}."
+    outputs:
+      request_sent: {type: boolean, from: post_request.response.body.ok}
+
+tests:
+  request_slack_invite:
+    execute: request_slack_invite
+    expect:
+      post_request: 200

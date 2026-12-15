@@ -55,7 +55,7 @@ http://127.0.0.1:8080/mcp
 
 ## Documentation
 
-To register and manage a local project folder from your terminal, see the [apilabs.ai Project CLI guide](./project_cli/README.md).
+To package and run one or more contracts, see [Projects and nested SuperContracts](./projects/README.md). To register and manage a local project folder from your terminal, see the [apilabs.ai Project CLI guide](./project_cli/README.md).
 
 ### 🚀 Quick Start
 
@@ -133,6 +133,7 @@ Compose guarded workflows across APIs and MCP providers without embedding provid
 | --- | --- | --- |
 | Contracts | `list_contracts`, `get_contract`, `save_contract` | Discover, load, and store contract YAML |
 | Execution | `run_contract`, `validate_action`, `get_run`, `list_test_runs` | Validate without HTTP side effects, run tests/workflows, and inspect evidence |
+| Projects | `list_projects`, `get_project`, `create_project`, `update_project`, `save_project_file`, `get_project_file`, `delete_project_file`, `get_project_skill`, `run_project`, `list_project_runs`, `cancel_project_run` | Manage project files, run a selected contract, and inspect or cancel project runs |
 | Resources | `resolve_resource` | Resolve apilabs-ai resource metadata without exposing secret values |
 | Guardrails | `list_guarded_tools`, `validate_guarded`, `invoke_guarded` | Inspect policy, validate without side effects, or execute after evaluation |
 | Guardrails | `resolve_guardrail`, `list_guardrails`, `get_guardrail`, `list_guardrail_tools`, `run_guardrail` | Discover and run reusable provider policies by intent |
@@ -145,6 +146,8 @@ list_contracts → get_contract → run_contract → get_run
 ```
 
 Pass the complete `contract_yaml` returned by `get_contract` and the same `connection_id` to `run_contract`. This preserves the saved contract context and its run artifacts.
+
+For a project, use `list_projects → get_project → run_project → get_run`. The selected YAML may call child contracts through `action: run_contract`; each child has a linked run result. `get_project_skill` reads optional guidance for the AI assistant, not instructions for the execution engine.
 
 For Guardrail actions, use:
 
@@ -175,8 +178,9 @@ When a saved API contract is run with its `connection_id`, artifacts can include
 | [`plugins/supercontracts-mcp/`](./plugins/supercontracts-mcp/) | Portable MCP plugin and reusable client workflow skills |
 | [`api-testing-supercontracts/`](./api-testing-supercontracts/) | Provider-focused API test suites |
 | [`mcp_downloads/`](./mcp_downloads/) | Optional local MCP bridge downloads and setup guide |
-| [`apilabs-supercontracts-spec.yml`](./apilabs-supercontracts-spec.yml) | SuperContracts specification |
-| [`supercontracts-expression-grammar.md`](./supercontracts-expression-grammar.md) | Expression grammar reference |
+| [`apilabs-supercontracts-spec.md`](./apilabs-supercontracts-spec.md) | Current supported SuperContracts authoring reference |
+| [`supercontracts-expression-grammar.md`](./supercontracts-expression-grammar.md) | Current supported expression reference |
+| [Earlier DSL design drafts](./design/README.md) | Historical proposals and older status labels |
 
 ## Troubleshooting
 
@@ -219,7 +223,7 @@ The demo shows a contract run from an AI IDE, saved response/run artifacts, and 
 
 ## Specification and license
 
-- [SuperContracts specification](./apilabs-supercontracts-spec.yml)
+- [Current SuperContracts specification](./apilabs-supercontracts-spec.md)
 - [Expression grammar](./supercontracts-expression-grammar.md)
 - Licensed under [Apache-2.0](./LICENSE)
 

@@ -1,0 +1,62 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+
+run: onboard_employee
+
+run_inputs:
+  employee_email: {type: string, required: true, description: "Test employee email address"}
+  employee_name: {type: string, required: true, description: "Employee display name"}
+  github_username: {type: string, required: true, description: "Employee GitHub username"}
+  github_owner: {type: string, required: true, description: "Owner of a test repository (personal account or organization)"}
+  github_repo: {type: string, required: true, description: "Test repository name"}
+  slack_admin_channel_id: {type: string, required: true, description: "Channel where an admin can handle the Slack invite"}
+  gmail_raw_email: {type: string, required: true, description: "Base64url-encoded MIME welcome email, including To header"}
+
+flows:
+  onboard_employee:
+    description: "Invite in Jira, invite to GitHub, request a manual Slack invitation, then send the welcome email."
+    steps:
+      - step: jira
+        action: run_contract
+        inputs:
+          contract: ./invite-jira-user.yaml
+          run: invite_jira_user
+          run_inputs:
+            employee_email: "{input.employee_email}"
+            employee_name: "{input.employee_name}"
+
+      - step: github
+        action: run_contract
+        inputs:
+          contract: ./invite-github-collaborator.yaml
+          run: invite_github_collaborator
+          run_inputs:
+            github_username: "{input.github_username}"
+            github_owner: "{input.github_owner}"
+            github_repo: "{input.github_repo}"
+
+      - step: slack_request
+        action: run_contract
+        inputs:
+          contract: ./request-slack-invite.yaml
+          run: request_slack_invite
+          run_inputs:
+            employee_email: "{input.employee_email}"
+            employee_name: "{input.employee_name}"
+            github_username: "{input.github_username}"
+            jira_account_id: "{jira.response.body.account_id}"
+            github_invitation_status: "{github.response.body.invitation_status}"
+            admin_channel_id: "{input.slack_admin_channel_id}"
+
+      - step: welcome_email
+        action: run_contract
+        inputs:
+          contract: ./send-onboarding-email.yaml
+          run: send_onboarding_email
+          run_inputs:
+            gmail_raw_email: "{input.gmail_raw_email}"
+
+tests:
+  onboard_employee:
+    execute: onboard_employee

@@ -1,0 +1,48 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+
+run: invite_jira_user
+
+# Replace YOUR-JIRA-SITE and the secret ARN before running.
+api:
+  name: Jira Cloud
+  version: v3
+  base_url: https://YOUR-JIRA-SITE.atlassian.net
+auth:
+  type: api_key
+  in: header
+  secret_arn: REPLACE_WITH_JIRA_AUTH_VAULT_SECRET_ARN
+
+run_inputs:
+  employee_email: {type: string, required: true}
+  employee_name: {type: string, required: true}
+
+routes:
+  create_user:
+    description: "Jira Cloud legacy compatibility user-creation API. Requires organization admin permission."
+    method: POST
+    path: /rest/api/3/user
+    headers:
+      Accept: application/json
+      Content-Type: application/json
+
+flows:
+  invite_jira_user:
+    steps:
+      - step: create_user
+        action: create_user
+        inputs:
+          body:
+            emailAddress: "{input.employee_email}"
+            displayName: "{input.employee_name}"
+            products: [jira-software]
+    outputs:
+      account_id: {type: string, from: create_user.response.body.accountId}
+
+tests:
+  invite_jira_user:
+    execute: invite_jira_user
+    # 0 means any 2xx status: Jira returns 201 for creation or 200 when access already exists.
+    expect:
+      create_user: 0

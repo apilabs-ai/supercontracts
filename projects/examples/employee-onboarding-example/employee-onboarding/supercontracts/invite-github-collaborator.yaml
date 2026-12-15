@@ -1,0 +1,50 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+
+run: invite_github_collaborator
+
+api:
+  name: GitHub REST API
+  version: v3
+  base_url: https://api.github.com
+auth:
+  type: bearer
+  in: header
+  secret_arn: REPLACE_WITH_GITHUB_AUTH_VAULT_SECRET_ARN
+
+run_inputs:
+  github_username: {type: string, required: true}
+  github_owner: {type: string, required: true}
+  github_repo: {type: string, required: true}
+
+routes:
+  add_collaborator:
+    description: "Invite a GitHub user to a test repository with write access."
+    method: PUT
+    path: /repos/{owner}/{repo}/collaborators/{username}
+    headers:
+      Accept: application/vnd.github+json
+    params:
+      owner: {type: string, in: path, required: true}
+      repo: {type: string, in: path, required: true}
+      username: {type: string, in: path, required: true}
+
+flows:
+  invite_github_collaborator:
+    steps:
+      - step: add_collaborator
+        action: add_collaborator
+        inputs:
+          owner: "{input.github_owner}"
+          repo: "{input.github_repo}"
+          username: "{input.github_username}"
+    outputs:
+      invitation_status: {type: number, from: add_collaborator.response.status}
+
+tests:
+  invite_github_collaborator:
+    execute: invite_github_collaborator
+    # 0 means any 2xx response; 422 and other GitHub API errors must fail.
+    expect:
+      add_collaborator: 0

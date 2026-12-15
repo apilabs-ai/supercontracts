@@ -36,6 +36,8 @@ employee-onboarding/
         └── SKILL.md
 ```
 
+See [Projects and nested SuperContracts](../projects/README.md) for the complete `project.json` syntax and examples of a parent contract calling children. The CLI checks and uploads the package; the selected YAML defines what runs in the hosted service.
+
 The CLI uploads only these supported project files. It leaves `README.md`, `runs/`, `.git/`, and other local files on your computer. Contracts can refer to Auth Vault credentials by ARN; the CLI does not retrieve those secret values. Adding a project does not execute its contracts.
 
 For the first release, each uploaded file must be no larger than 1 MB and the supported project files together must be no larger than 5 MB.
@@ -62,4 +64,4 @@ apilabs project update ./employee-onboarding --project arn:apilabs:project:<id>
 
 `project delete` deletes the **hosted** Explorer project and its generated run folders after confirmation. It does not delete your local folder. Past run records remain in Results, but links to files inside the deleted project may no longer work.
 
-Use the apilabs.ai website or MCP tools to run a registered project. The first CLI release does not include `project run`.
+Use the apilabs.ai website or MCP `get_project` and `run_project` to run a registered project. Select a different contract for one run without changing the manifest. The first CLI release does not include `project run`.
