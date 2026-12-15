@@ -15,6 +15,8 @@ guidance; it does not contain server code, tokens, or provider credentials.
 The configured endpoint is `https://mcp.apilabs.ai/mcp` using Streamable HTTP.
 Claude sends the configured personal token to this endpoint in the `Authorization: Bearer` header for authenticated MCP requests.
 
+To work with a project, use `list_projects` and `get_project`, then `run_project` to run its default or another selected contract. `get_run` shows the result; `list_project_runs` lists recent runs. The MCP service also provides project creation, file editing, skill retrieval, and cancellation tools. See [Projects and nested SuperContracts](../../projects/README.md) for the manifest and YAML syntax. `SKILL.md` is optional guidance for the AI client and is not executed by SuperContracts.
+
 ## VS Code and GitHub Copilot
 
 The Registry manifest in `server.json` describes the hosted MCP at

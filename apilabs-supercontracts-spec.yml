@@ -411,11 +411,12 @@ tests:
 
 # `verify` predicates are specified NORMATIVELY in
 # supercontracts-expression-grammar.md §2. The language is deliberately narrow:
-# one path, one operator (== or !=), one literal. No relational operators, no
+# one path, one operator, one literal. The runtime also supports >=, <=, >,
+# and < for numeric comparisons. No
 # boolean connectives, no parentheses, no path-to-path comparison.
 #
-# Response status is reachable only through `expect`, never through a
-# predicate. Response headers are not reachable at all. Both are known gaps.
+# Response status is available through `expect`, `verify`, and step references.
+# Response headers are not reachable through these expressions.
 
 # ---------------------------------------------------------------------------
 # 3.8 execution lifecycle and recovery                              [EXTENDED]
@@ -433,6 +434,67 @@ tests:
 #
 # Run evidence MAY include timing, polling attempts, and transport
 # `retry_count`. These are output fields, not author-configured YAML keys.
+
+# ---------------------------------------------------------------------------
+# 3.9 declared run inputs                                             [EXTENDED]
+# ---------------------------------------------------------------------------
+# These keys execute in the hosted classic-contract runtime. They remain
+# EXTENDED in this 0.10 draft because their availability depends on that
+# runtime. Runnable public examples are in projects/README.md and
+# projects/examples/employee-onboarding-example/.
+#
+# Top-level `run_inputs` maps input names to `{type, required, description,
+# default}`. Types are string, number, boolean. `required`, `description`, and
+# `default` are optional. A step refers to one with `{input.name}`. A whole-
+# value input reference preserves its scalar type. Unknown supplied inputs or
+# missing required values fail before execution. This is useful in a standalone
+# contract too: run the same YAML with different customer IDs or dates. Direct
+# Run Contract, MCP run_contract, and Run Project can supply these values.
+
+# ---------------------------------------------------------------------------
+# 3.10 nested contracts and declared child outputs                   [EXTENDED]
+# ---------------------------------------------------------------------------
+# `project.json` is NOT contract YAML. It identifies the default YAML under
+# `supercontracts/` and an optional skill; it contains no execution graph.
+#
+# A parent flow step may use `action: run_contract` with exactly these inputs:
+#   contract: literal `./child.yaml` in the same project's supercontracts/
+#             folder, or an authorized standalone `arn:apilabs:file:<id>`
+#   run:      literal name of the child's test, even if it has only one test
+#   run_inputs: optional map from child input names to values or references
+# The parent must be in a project. Another project's child is not supported.
+# A child called this way cannot itself call a child. At most 10 child calls
+# run sequentially. `run_contract` cannot use wait_before, retry_until, loops,
+# parallel_group, dedup, or upsert.
+#
+# A child flow may declare `outputs.<name>: {type, from}`. Types are string,
+# number, boolean; `from` is a bare `<step>.response.body.<field>` or
+# `<step>.response.status` reference.
+# Only declared scalar values enter the parent's step response body. A later
+# parent step can use `{child_step.response.body.output_name}`; a missing or
+# mistyped declared output fails the child result. A child may be saved as a
+# standalone Explorer contract and still declare outputs for a project parent
+# to use. A direct standalone run does not publish these as a separate result.
+# Run IDs remain run metadata, not declared business outputs.
+#
+# The selected YAML can still contain its ordinary API/auth, routes, flows,
+# tests, HTTP and SQL steps. Project child runs have their own result evidence.
+# Run Project selects one YAML entrypoint per invocation; that YAML may call
+# children. Skills provide optional AI-client guidance and are not executed.
+
+# ---------------------------------------------------------------------------
+# 3.11 manual Markdown output                                        [EXTENDED]
+# ---------------------------------------------------------------------------
+# Manual classic contracts, including project parents and children, can use
+# `persistence.markdown: {location: contract_folder, file: notes.md}` plus an
+# `md: {section, mode, values}` block on a flow step. `mode` is update or
+# append. A project run writes the declared file in its own run artifacts;
+# parent and child runs do not share a Markdown file. A project contract cannot
+# choose a system-generated name such as state.md. Webhook workflows retain
+# their existing Markdown behavior. Standalone manual contracts can write
+# Markdown through the asynchronous worker. The synchronous direct-run path
+# does not currently configure a Markdown writer, so do not rely on md there.
+# See projects/README.md for an example.
 
 
 # =============================================================================
@@ -731,8 +793,13 @@ runtime:
 #               get_guardrail · list_guardrail_tools
 #               run_guardrail
 #   Approvals   request_approval · get_approval_status · decide_approval
+#   Projects    list_projects · get_project · create_project · update_project
+#               save_project_file · get_project_file · delete_project_file
+#               get_project_skill · run_project · list_project_runs
+#               cancel_project_run
 #
 # Typical flow: list_contracts → get_contract → run_contract → get_run
+# Project flow: list_projects → get_project → run_project → get_run
 
 
 # =============================================================================

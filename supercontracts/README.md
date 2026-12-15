@@ -4,6 +4,8 @@ Executable YAML contracts for API workflows, MCP guardrails, approvals, and AI-a
 
 > **New here?** Read the [project overview](../README.md) first. This doc focuses on how contracts work and how to use the examples in this directory.
 
+For `project.json`, declared run inputs, and a parent contract that calls child contracts, see [Projects and nested SuperContracts](../projects/README.md).
+
 ---
 
 ## What SuperContracts Does

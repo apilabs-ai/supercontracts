@@ -1,6 +1,6 @@
 # SuperContracts Expression Grammar
 
-**Version 0.10 · Status: Draft · Updated 2026-11-19**
+**Version 0.10 · Status: Draft · Updated 2026-12-15**
 
 Normative companion to [`apilabs-supercontracts-spec.yml`](./apilabs-supercontracts-spec.yml). Licensed
 Apache-2.0 with the rest of this repository.
@@ -97,6 +97,8 @@ catch an author out, so it is stated first and plainly:
 > `"eq.{create.response.body.0.id}"` is the common PostgREST case. There is no escape sequence for
 > a literal `{` — see §5.
 
+The newer `inputs.run_inputs` mapping on `action: run_contract` is a scoped exception: a whole-value `{prior_child.response.body.output}` preserves a declared scalar output's type when passed to the next child. The ordinary HTTP route interpolation behavior above is unchanged.
+
 The practical consequence: use braces when you are building a string (a filter expression, a URL
 fragment, a formatted message) and a bare reference when the destination field needs a real number,
 boolean, array or object. Reaching for braces by habit on a numeric field silently sends a string,
@@ -109,16 +111,17 @@ worked example in the repository so it is exercised rather than merely asserted.
 
 ### 1.5 Roots
 
-`<step>.response.body` is the **only** root in the entire corpus.
+`<step>.response.body` is the root for body fields in classic step references and predicates. The runtime also accepts `<step>.response.status` as a scalar reference, including in a child flow's declared output. A parent contract sees a child's declared outputs as the response body of its `run_contract` step, so `{employee.response.body.employee_id}` uses the same step-reference syntax.
 
-Not observed, and therefore not specified: `.response.headers`, `.response.status`,
+The hosted classic-contract runtime also supports `{input.name}` for a value declared by top-level `run_inputs`. This is a separate run-input substitution performed before ordinary step-reference resolution. A whole-value `{input.name}` preserves the declared scalar type; an input embedded in longer text becomes text. Input names use letters, digits, and underscores, and start with a letter or underscore. See [Projects and nested SuperContracts](./projects/README.md) for executable YAML examples.
+
+Not observed in this step-reference language, and therefore not specified: `.response.headers`,
 `.request.*`, and the `$state` / `$input` / `$context` / `$actor` roots from the retired
-minimal and enterprise specs. Response status is reachable only through `tests.expect`, never
-through an expression.
+minimal and enterprise specs.
 
-Header and status access are an obvious gap — asserting on a `Location` header or branching on a
-status code is ordinary API-testing work with no expression today. Flagged as a roadmap item, not
-invented here.
+Response headers are not exposed through this reference syntax. Status is available as
+`<step>.response.status`; the employee onboarding example exports GitHub's response status
+through a child output.
 
 ---
 
@@ -128,7 +131,7 @@ invented here.
 
 ```ebnf
 predicate     = path comparison literal ;
-comparison    = "==" | "!=" ;
+comparison    = "==" | "!=" | ">=" | "<=" | ">" | "<" ;
 literal       = string | integer | boolean | "null" ;
 string        = "'" { any-char - "'" } "'" ;      (* SINGLE quotes *)
 integer       = [ "-" ] DIGIT { DIGIT } ;
@@ -148,17 +151,15 @@ verify:
 
 ### 2.2 Scope — deliberately narrow
 
-The corpus contains **only** `==` and `!=`. Every one of the 30+ predicates across both repos is a
-single comparison. There are:
+The older example corpus uses **only** `==` and `!=`. The hosted runtime also accepts
+`>=`, `<=`, `>`, and `<` for numeric comparisons, including status checks. Each predicate
+remains a single comparison. There are:
 
-- no relational operators (`<`, `>`, `<=`, `>=`)
 - no boolean connectives (`&&`, `||`, `!`)
 - no parentheses, arithmetic, or function calls
 - no path-to-path comparison — the right side is always a literal
 
-This document specifies the observed language rather than a larger one, so that "conforms to the
-spec" means something an implementation can actually be held to. Relational and boolean support is
-a reasonable extension (see §6), but it should be added deliberately, with tests, not assumed.
+Boolean connectives and compound expressions remain outside this language.
 
 ### 2.3 Comparison semantics — PROPOSED
 

@@ -1,0 +1,43 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+
+run: send_onboarding_email
+
+# Gmail requires a prebuilt RFC 2822 MIME message encoded as base64url.
+api:
+  name: Gmail API
+  version: v1
+  base_url: https://gmail.googleapis.com
+auth:
+  type: bearer
+  in: header
+  secret_arn: REPLACE_WITH_GMAIL_AUTH_VAULT_SECRET_ARN
+
+run_inputs:
+  gmail_raw_email: {type: string, required: true, description: "Base64url MIME email from the authorized sender, including To and Subject"}
+
+routes:
+  send_message:
+    method: POST
+    path: /gmail/v1/users/me/messages/send
+    headers:
+      Accept: application/json
+      Content-Type: application/json
+
+flows:
+  send_onboarding_email:
+    steps:
+      - step: send_message
+        action: send_message
+        inputs:
+          body:
+            raw: "{input.gmail_raw_email}"
+    outputs:
+      message_id: {type: string, from: send_message.response.body.id}
+
+tests:
+  send_onboarding_email:
+    execute: send_onboarding_email
+    expect:
+      send_message: 200

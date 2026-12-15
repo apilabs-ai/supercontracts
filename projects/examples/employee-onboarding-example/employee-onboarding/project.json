@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "name": "employee-onboarding",
+  "display_name": "Employee Onboarding",
+  "description": "Run Jira and GitHub onboarding steps, request a manual Slack invitation, and send a welcome email.",
+  "entrypoints": {
+    "contract": "./supercontracts/employee-onboarding.yaml",
+    "skill": "./skills/employee-onboarding-guide/SKILL.md"
+  }
+}
