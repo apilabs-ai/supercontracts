@@ -4,14 +4,11 @@ The apilabs.ai CLI registers a project folder from your computer in your apilabs
 
 ## Install
 
-Choose one method:
+Download the archive for your operating system from the [Project CLI v1.0.2 release](https://github.com/apilabs-ai/supercontracts/releases/tag/apilabs-cli-v1.0.2). Extract `apilabs` (or `apilabs.exe` on Windows) and place it on your `PATH`. Verify the archive with the release's `SHA256SUMS` file before running it.
 
-- **npm:** After the first release is published, run `npm install -g @apilabs/cli`. Node.js and npm are needed only for this installation method.
-- **Direct download:** Download the archive for your operating system from the [SuperContracts releases](https://github.com/apilabs-ai/supercontracts/releases). Extract `apilabs` (or `apilabs.exe` on Windows) and place it on your `PATH`. The release includes `SHA256SUMS` so you can verify the download.
+This release supports macOS on Apple Silicon or Intel, Windows on x64, and Linux on x64. Check installation with `apilabs version`.
 
-The first release supports macOS on Apple Silicon or Intel, Windows on x64, and Linux on x64. Check installation with `apilabs version`.
-
-The current macOS test build is not Apple signed or notarized. If macOS blocks it, verify the archive checksum first, then follow [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445). Run `apilabs` from Terminal after extracting it.
+If macOS blocks the downloaded binary, verify the archive checksum first, then follow [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445). Run `apilabs` from Terminal after extracting it.
 
 ## Sign in and add a project
 
@@ -40,7 +37,7 @@ See [Projects and nested SuperContracts](../projects/README.md) for the complete
 
 The CLI uploads only these supported project files. It leaves `README.md`, `runs/`, `.git/`, and other local files on your computer. Contracts can refer to Auth Vault credentials by ARN; the CLI does not retrieve those secret values. Adding a project does not execute its contracts.
 
-For the first release, each uploaded file must be no larger than 1 MB and the supported project files together must be no larger than 5 MB.
+Each uploaded file must be no larger than 1 MB, and the supported project files together must be no larger than 5 MB.
 
 On success, `project add` prints an ARN such as `arn:apilabs:project:<id>`. Keep that ARN when you want to update the same hosted project from another computer. If an upload is incomplete, the CLI shows the project ARN and the failed files; rerun the same `project add` command to continue it.
 
@@ -64,4 +61,4 @@ apilabs project update ./employee-onboarding --project arn:apilabs:project:<id>
 
 `project delete` deletes the **hosted** Explorer project and its generated run folders after confirmation. It does not delete your local folder. Past run records remain in Results, but links to files inside the deleted project may no longer work.
 
-Use the apilabs.ai website or MCP `get_project` and `run_project` to run a registered project. Select a different contract for one run without changing the manifest. The first CLI release does not include `project run`.
+Use the apilabs.ai website or MCP `get_project` and `run_project` to run a registered project. Select a different contract for one run without changing the manifest. This CLI version does not include `project run`.
