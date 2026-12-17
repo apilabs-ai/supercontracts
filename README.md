@@ -177,7 +177,6 @@ When a saved API contract is run with its `connection_id`, artifacts can include
 | [`guardrails/`](./guardrails/) | Reusable GitHub, Stripe, and Supabase Guardrail policies |
 | [`plugins/supercontracts-mcp/`](./plugins/supercontracts-mcp/) | Portable MCP plugin and reusable client workflow skills |
 | [`api-testing-supercontracts/`](./api-testing-supercontracts/) | Provider-focused API test suites |
-| [`mcp_downloads/`](./mcp_downloads/) | Optional local MCP setup guide; download binaries from the [MCP release](https://github.com/apilabs-ai/supercontracts/releases/tag/mcp-v2.1.0) |
 | [`apilabs-supercontracts-spec.md`](./apilabs-supercontracts-spec.md) | Current supported SuperContracts authoring reference |
 | [`supercontracts-expression-grammar.md`](./supercontracts-expression-grammar.md) | Current supported expression reference |
 | [Earlier DSL design drafts](./design/README.md) | Historical proposals and older status labels |
@@ -205,7 +204,7 @@ When a saved API contract is run with its `connection_id`, artifacts can include
 
 For either connection mode, configure provider credentials separately in Auth Vault. The MCP token does not authenticate GitHub, Gmail, Stripe, or other providers.
 
-See the [optional local MCP installation guide](./mcp_downloads/install_mcp_help.md) for local setup details.
+See the [MCP release](https://github.com/apilabs-ai/supercontracts/releases/tag/mcp-v2.1.0) for local downloads and setup steps.
 
 ## Demo
 

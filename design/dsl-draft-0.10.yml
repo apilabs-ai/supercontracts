@@ -781,7 +781,7 @@ runtime:
 # =============================================================================
 # 9. MCP SURFACE                                                    [EXTENDED]
 # =============================================================================
-# Exposed by the SuperContracts MCP server (mcp_downloads/). Configured by the
+# Exposed by the SuperContracts MCP server. Configured by the
 # server, not declared in contract YAML. Listed so contract authors know what
 # their contracts can be driven by.
 #

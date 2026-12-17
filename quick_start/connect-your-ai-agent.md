@@ -32,7 +32,7 @@ No MCP binary, local process, port, or health check is required for hosted setup
 ## Local MCP — Optional
 
 1. Generate an MCP token from **Auth Vault → MCP Access Tokens**.
-2. Follow the [optional local MCP installation guide](../mcp_downloads/install_mcp_help.md) to download the latest release for your operating system.
+2. Open the [MCP release](https://github.com/apilabs-ai/supercontracts/releases/tag/mcp-v2.1.0) to download the binary for your operating system and follow its local setup steps.
 3. Unzip it and run the binary from the extracted folder.
 4. Confirm the local bridge is healthy:
 
