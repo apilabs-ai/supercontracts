@@ -55,7 +55,7 @@ http://127.0.0.1:8080/mcp
 
 ## Documentation
 
-To package and run one or more contracts, see [Projects and nested SuperContracts](./projects/README.md). To register and manage a local project folder from your terminal, see the [apilabs.ai Project CLI guide](./project_cli/README.md).
+To package and run one or more contracts, see [Projects and nested SuperContracts](./projects/README.md). To register and manage a local project folder from your terminal, see the [apilabs.ai Project CLI guide](https://github.com/apilabs-ai/supercontracts/releases/tag/apilabs-cli-v1.0.2).
 
 ### 🚀 Quick Start
 

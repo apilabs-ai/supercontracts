@@ -206,7 +206,7 @@ tests:
 
 **If it does not run:** confirm that `files.sales` contains the full ARN of the uploaded CSV, and that the file is accessible to the same signed-in account. A project being marked **Ready** confirms its package and default YAML are valid; it does not check the referenced data file before execution.
 
-The wizard creates this project structure. You can also [import a project folder](#project-files-and-manifest) or upload one with the [apilabs.ai Project CLI](../project_cli/README.md).
+The wizard creates this project structure. You can also [import a project folder](#project-files-and-manifest) or upload one with the [apilabs.ai Project CLI](https://github.com/apilabs-ai/supercontracts/releases/tag/apilabs-cli-v1.0.2).
 
 ```text
 sales-summary/
@@ -217,7 +217,7 @@ sales-summary/
 
 ## Project files and manifest
 
-The wizard generates `project.json`, and you can edit it later. You can also import a folder with the same structure or use the [Project CLI](../project_cli/README.md) to upload it. A project package contains `project.json`, YAML files directly under `supercontracts/`, and optional `skills/<name>/SKILL.md` files. Data files such as the quickstart CSV are uploaded separately to Explorer.
+The wizard generates `project.json`, and you can edit it later. You can also import a folder with the same structure or use the [Project CLI](https://github.com/apilabs-ai/supercontracts/releases/tag/apilabs-cli-v1.0.2) to upload it. A project package contains `project.json`, YAML files directly under `supercontracts/`, and optional `skills/<name>/SKILL.md` files. Data files such as the quickstart CSV are uploaded separately to Explorer.
 
 The [onboarding manifest above](#project-manifest-and-default-contract) shows the required fields: `schema_version`, `name`, `display_name`, and `entrypoints.contract`. `schema_version` must be `1.0`, and `name` must match the project folder name. `description` is optional. `entrypoints.contract` must name a YAML file in this project's `supercontracts/` folder. You may add more YAML files and select one for a single run without changing the manifest. To change the default for future runs, edit `entrypoints.contract` or choose a new default in the UI.
 
