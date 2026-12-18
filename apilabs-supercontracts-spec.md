@@ -191,6 +191,8 @@ tests:
 
 `inputs.contract` and `inputs.run` must be literal strings. Optional `inputs.run_inputs` is a map; no other input keys are accepted. A nested step cannot have timing, loops, parallel grouping, dedup, or upsert. Child references are resolved within the same project or to an authorized standalone contract; cross-project children are not supported. A parent with nested steps must run from its project.
 
+A webhook parent in a project may use the same `run_contract` step. Values in `inputs.run_inputs` can reference verified event fields such as `{event.body.employee.email}`. Only mapped names are passed to the child. A `run_contract` step can sit inside a webhook `branches` / `otherwise` path so a child runs only when that condition is selected. Standalone webhook YAML that is not in a project cannot call children.
+
 A child may declare `flows.<name>.outputs.<key>: {type: string|number|boolean, from: step.response.body.path}` to export scalar data. A later parent step can reference the earlier child's response. Parent and child run IDs remain linked for inspection and recovery. The parent fails if a child fails; approvals pause the parent pending a decision.
 
 
@@ -229,6 +231,23 @@ tests:
 
 A workflow step can use `extract: {from: ..., format: json, schema: ...}`, `md: {section: ..., mode: update|append, values: ...}`, `verify`, and ordered `branches` with `when` and an optional final `otherwise`. Branch steps have no action and cannot also extract, verify, write Markdown, or wait. Webhook workflows do not support loops, parallel groups, dedup, upsert, or SQL. A manually run classic contract may also use `md` with the required persistence declaration, but extract, branching and step-level verify require a webhook trigger.
 
+When the YAML belongs to a project, activation stores the project ID and child hashes. Delivery starts a project run identified as webhook-triggered. A project webhook parent may call a child with `action: run_contract` and map selected event fields into the child's `run_inputs`:
+
+```yaml
+- step: onboarding
+  action: run_contract
+  inputs:
+    contract: ./employee-onboarding.yaml
+    run: onboard_employee
+    run_inputs:
+      employee_email: "{event.body.employee.email}"
+      employee_name: "{event.body.employee.name}"
+```
+
+Only names listed in `inputs.run_inputs` are passed. Child input names must be declared by the child. Missing or invalid required values fail the parent before that child starts. Standalone webhook YAML that is not in a project continues to execute its own steps and cannot call children.
+
+Creating or importing webhook YAML leaves it inactive. Editing the activated YAML or a referenced child pauses the workflow until reactivation. Hash checks on list and delivery remain the fallback when an edit bypasses the project save APIs.
+
 
 ---
 
@@ -260,9 +279,13 @@ example-project/
 }
 ```
 
-`name` must match the Explorer folder; `display_name` and a valid default `entrypoints.contract` are required for a ready project. The default path points to a YAML in this project's `supercontracts/`; it cannot select a webhook workflow. `entrypoints.skill` is optional. File paths are limited to `project.json`, immediate `supercontracts/*.yaml|*.yml`, and `skills/*/SKILL.md` within the package.
+`name` must match the Explorer folder; `display_name` and a valid default `entrypoints.contract` are required for a ready project. The default path points to a YAML in this project's `supercontracts/`. A webhook workflow can be the default; that YAML is event-only and is not offered as a manual Run Project choice. `entrypoints.skill` is optional. File paths are limited to `project.json`, immediate `supercontracts/*.yaml|*.yml`, and `skills/*/SKILL.md` within the package.
 
-Run Project runs one selected YAML. It uses the manifest default unless the caller selects another contract for that run; selection does not edit `project.json`. Multiple independent YAMLs can be run one at a time. For coordination, select a parent YAML containing `run_contract` steps (see `nested`). The skill is retrievable guidance for an external AI assistant, not instructions executed by the runner. Generated run files are stored under the project run folder.
+Run Project runs one selected YAML that does not declare `trigger: webhook`. It uses the manifest default unless the caller selects another manual contract for that run; selection does not edit `project.json`. Multiple independent YAMLs can be run one at a time. For coordination, select a parent YAML containing `run_contract` steps (see `nested`). The skill is retrievable guidance for an external AI assistant, not instructions executed by the runner. Generated run files are stored under the project run folder.
+
+Project status is `incomplete`, `runnable`, or `event_ready`. A webhook-only default that parses successfully is `event_ready`. Importing a project never creates a schedule or activates a webhook.
+
+Schedules and activated webhooks are project automations stored outside the package. A schedule selects one project contract and optional saved `run_inputs`. One webhook connection may have many activated YAML automations; each YAML may itself call children. Changing the default contract does not move an existing schedule or webhook. Editing a webhook YAML or referenced child pauses the webhook until reactivation. Deleting the selected contract or project disables the affected automations.
 
 
 ---
