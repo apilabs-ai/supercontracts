@@ -4,6 +4,8 @@ A project keeps related SuperContract YAML files in one Explorer folder. **Run P
 
 An AI assistant connected through the SuperContracts MCP server can call `get_guide` to choose a pattern and `get_template` to retrieve generic starter files. Use `project_single` for one default contract, `project_independent` for several selectable contracts, or `project_orchestrated` for a parent that calls children. Replace the placeholders and validate each YAML before running it. The guides and templates are served by the apilabs.ai backend, so an MCP client can retrieve the current examples without embedding DSL syntax in its own code.
 
+For a project with two independent read-only SQL contracts, see the [Sales and Reconciliation Analytics example](./examples/sales-reconciliation-analytics-example/README.md). It includes synthetic CSV data and setup steps for replacing Explorer file ARN placeholders.
+
 ## Explore a project with multiple contracts
 
 The [employee onboarding example](./examples/employee-onboarding-example/README.md) shows a project whose default parent contract calls four child contracts in order: Jira, GitHub, a Slack admin request, and Gmail. Each child has its own YAML, Auth Vault credential, and linked result.
