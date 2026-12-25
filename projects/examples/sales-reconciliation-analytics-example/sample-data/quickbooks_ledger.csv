@@ -1,0 +1,4 @@
+source_transaction_id,order_id,gross_amount,fee_amount,net_amount,status
+txn_001,order_001,100.00,3.00,97.00,paid
+txn_003,order_003,119.00,3.00,116.00,paid
+txn_004,order_004,80.00,2.50,77.50,paid

@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "name": "sales-reconciliation-analytics-demo",
+  "display_name": "Sales and Reconciliation Analytics Demo",
+  "description": "Read-only regional sales and Stripe-to-QuickBooks reconciliation examples. Upload your own CSV files to Explorer and replace the file ARN placeholders before running.",
+  "entrypoints": {
+    "contract": "./supercontracts/stripe-quickbooks-reconciliation.yaml",
+    "skill": "./skills/sales-and-reconciliation-guide/SKILL.md"
+  }
+}
