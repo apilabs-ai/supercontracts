@@ -6,6 +6,8 @@ An AI assistant connected through the SuperContracts MCP server can call `get_gu
 
 For a project with two independent read-only SQL contracts, see the [Sales and Reconciliation Analytics example](./examples/sales-reconciliation-analytics-example/README.md). It includes synthetic CSV data and setup steps for replacing Explorer file ARN placeholders.
 
+For automated short-media generation, see the [AI Short Media Production example](./examples/ai-short-media-production-example/README.md) and the [AI Short Media linked-webhook example](./examples/ai-short-media-linked-webhook-example/README.md). Both projects research a topic, generate an image with fal.ai, log the job in Google Sheets, save the result to Drive, and notify Slack. They differ in how the fal.ai webhook finishes the job.
+
 ## Explore a project with multiple contracts
 
 The [employee onboarding example](./examples/employee-onboarding-example/README.md) shows a project whose default parent contract calls four child contracts in order: Jira, GitHub, a Slack admin request, and Gmail. Each child has its own YAML, Auth Vault credential, and linked result.

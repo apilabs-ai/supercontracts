@@ -1,0 +1,51 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+run: update_sheet
+run_inputs:
+  sheet_row: {type: string, required: true, description: "Saved A1 range from the original append, for example Sheet1!A2:H2"}
+  media_prompt: {type: string, required: true}
+  status: {type: string, required: true}
+  request_id: {type: string, required: false, default: ""}
+  drive_url: {type: string, required: false, default: ""}
+  drive_file_id: {type: string, required: false, default: ""}
+  fal_status: {type: string, required: false, default: ""}
+  error: {type: string, required: false, default: ""}
+api:
+  name: Google Sheets
+  base_url: https://sheets.googleapis.com
+auth:
+  secret_arn: REPLACE_WITH_GOOGLE_AUTH_VAULT_SECRET_ARN
+routes:
+  update_row:
+    method: PUT
+    path: /v4/spreadsheets/{spreadsheet_id}/values/{range}
+    params:
+      spreadsheet_id: {type: string, in: path, required: true}
+      range: {type: string, in: path, required: true}
+      valueInputOption: {type: string, in: query, required: true}
+flows:
+  update_sheet:
+    steps:
+      - step: update
+        action: update_row
+        inputs:
+          spreadsheet_id: "REPLACE_WITH_GOOGLE_SPREADSHEET_ID"
+          range: "{input.sheet_row}"
+          valueInputOption: RAW
+          body:
+            range: "{input.sheet_row}"
+            majorDimension: ROWS
+            values:
+              - - "Create a short educational visual about how a solar eclipse happens."
+                - "{input.media_prompt}"
+                - "{input.status}"
+                - "{input.request_id}"
+                - "{input.drive_url}"
+                - "{input.drive_file_id}"
+                - "{input.fal_status}"
+                - "{input.error}"
+tests:
+  update_sheet:
+    execute: update_sheet
+    expect: {update: 200}

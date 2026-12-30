@@ -1,0 +1,82 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+run: produce_media
+flows:
+  produce_media:
+    steps:
+      - step: research
+        action: run_contract
+        inputs:
+          contract: ./research-and-draft.yaml
+          run: research_and_draft
+      - step: append
+        action: run_contract
+        inputs:
+          contract: ./append-production-row.yaml
+          run: append_production_row
+          run_inputs:
+            media_prompt: "{research.response.body.media_prompt}"
+      - step: notify
+        action: run_contract
+        inputs:
+          contract: ./notify-slack.yaml
+          run: notify_slack
+          run_inputs:
+            text: "Approve fal.ai submission for Create a short educational visual about how a solar eclipse happens. Prompt: {research.response.body.media_prompt}"
+      - step: submit
+        action: run_contract
+        inputs:
+          contract: ./submit-to-fal.yaml
+          run: submit_to_fal
+          run_inputs:
+            prompt: "{research.response.body.media_prompt}"
+            sheet_row: "{append.response.body.sheet_row}"
+            media_prompt: "{research.response.body.media_prompt}"
+      - step: record_submit
+        action: run_contract
+        inputs:
+          contract: ./update-sheet.yaml
+          run: update_sheet
+          run_inputs:
+            sheet_row: "{append.response.body.sheet_row}"
+            media_prompt: "{research.response.body.media_prompt}"
+            status: submitted
+            request_id: "{submit.response.body.request_id}"
+            drive_url: ""
+            drive_file_id: ""
+            fal_status: IN_QUEUE
+            error: ""
+      - step: save_image
+        action: run_contract
+        inputs:
+          contract: ./save-to-drive.yaml
+          run: save_media
+          run_inputs:
+            source_url: "{webhook.response.body.payload.images.0.url}"
+            filename: "{webhook.response.body.request_id}.png"
+            mime_type: image/png
+      - step: update_image
+        action: run_contract
+        inputs:
+          contract: ./update-sheet.yaml
+          run: update_sheet
+          run_inputs:
+            sheet_row: "{append.response.body.sheet_row}"
+            media_prompt: "{research.response.body.media_prompt}"
+            status: completed
+            request_id: "{webhook.response.body.request_id}"
+            drive_url: "{save_image.response.body.drive_url}"
+            drive_file_id: "{save_image.response.body.drive_file_id}"
+            fal_status: OK
+            error: ""
+      - step: notify_image
+        action: run_contract
+        inputs:
+          contract: ./notify-slack.yaml
+          run: notify_slack
+          run_inputs:
+            text: "Media completed and saved to Drive: {save_image.response.body.drive_url}"
+tests:
+  produce_media:
+    execute: produce_media

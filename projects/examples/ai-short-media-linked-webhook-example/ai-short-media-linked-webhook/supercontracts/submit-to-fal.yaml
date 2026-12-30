@@ -1,0 +1,53 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+run: submit_to_fal
+run_inputs:
+  prompt: {type: string, required: true, description: "fal.ai media prompt"}
+  sheet_row: {type: string, required: true}
+  media_prompt: {type: string, required: true}
+api:
+  name: fal.ai Queue
+  base_url: https://queue.fal.run
+auth:
+  type: api_key
+  in: header
+  secret_arn: REPLACE_WITH_FAL_AUTH_VAULT_SECRET_ARN
+routes:
+  submit_media:
+    method: POST
+    path: /fal-ai/flux/schnell
+policies:
+  fal_submit_approval:
+    type: approval
+    require:
+      timeout: 15m
+flows:
+  submit_to_fal:
+    steps:
+      - step: submit
+        action: submit_media
+        inputs:
+          body:
+            prompt: "{input.prompt}"
+        webhook_operation:
+          webhook_arn: arn:apilabs:webhook:REPLACE_WITH_FAL_WEBHOOK_ID
+          provider: fal
+          response_id_path: request_id
+          event_id_path: request_id
+          continuation_mode: linked_workflow
+          callback_workflow_arn: arn:apilabs:file:REPLACE_WITH_COMPLETE_FAL_MEDIA_FILE_ID
+          context:
+            spreadsheet_id: "REPLACE_WITH_GOOGLE_SPREADSHEET_ID"
+            sheet_row: "{input.sheet_row}"
+            topic_or_brief: "Create a short educational visual about how a solar eclipse happens."
+            media_prompt: "{input.media_prompt}"
+            folder_id: "REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID"
+            mime_type: image/png
+            slack_channel: REPLACE_WITH_SLACK_CHANNEL_ID
+    outputs:
+      request_id: {type: string, from: submit.response.body.request_id}
+tests:
+  submit_to_fal:
+    execute: submit_to_fal
+    expect: {submit: 200}
