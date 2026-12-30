@@ -1,0 +1,32 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+run: notify_slack
+run_inputs:
+  text: {type: string, required: true, description: "Message text"}
+api:
+  name: Slack
+  base_url: https://slack.com
+auth:
+  type: oauth2
+  in: header
+  secret_arn: REPLACE_WITH_SLACK_AUTH_VAULT_SECRET_ARN
+routes:
+  post_message:
+    method: POST
+    path: /api/chat.postMessage
+flows:
+  notify_slack:
+    steps:
+      - step: notify
+        action: post_message
+        inputs:
+          body:
+            channel: REPLACE_WITH_SLACK_CHANNEL_ID
+            text: "{input.text}"
+tests:
+  notify_slack:
+    execute: notify_slack
+    expect: {notify: 200}
+    verify:
+      - "notify.response.body.ok == true"

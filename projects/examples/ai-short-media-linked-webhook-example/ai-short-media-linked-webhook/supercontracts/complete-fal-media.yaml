@@ -1,0 +1,74 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+trigger:
+  type: webhook
+  webhook_arn: arn:apilabs:webhook:REPLACE_WITH_FAL_WEBHOOK_ID
+  event_type_filter: [OK, ERROR]
+  delivery_mode: uncorrelated
+persistence:
+  markdown: {location: contract_folder, file: webhook-complete.md}
+run: complete_fal_media
+flows:
+  complete_fal_media:
+    steps:
+      - step: route_status
+        branches:
+          - when: event.body.status == "OK"
+            steps:
+              - step: save_image
+                action: run_contract
+                inputs:
+                  contract: ./save-to-drive.yaml
+                  run: save_media
+                  run_inputs:
+                    source_url: "{event.body.payload.images.0.url}"
+                    filename: "{event.body.request_id}.png"
+                    mime_type: "{event.correlation.context.mime_type}"
+              - step: update_image
+                action: run_contract
+                inputs:
+                  contract: ./update-sheet.yaml
+                  run: update_sheet
+                  run_inputs:
+                    sheet_row: "{event.correlation.context.sheet_row}"
+                    media_prompt: "{event.correlation.context.media_prompt}"
+                    status: completed
+                    request_id: "{event.body.request_id}"
+                    drive_url: "{save_image.response.body.drive_url}"
+                    drive_file_id: "{save_image.response.body.drive_file_id}"
+                    fal_status: OK
+                    error: ""
+              - step: notify_image
+                action: run_contract
+                inputs:
+                  contract: ./notify-slack.yaml
+                  run: notify_slack
+                  run_inputs:
+                    text: "Media completed and saved to Drive: {save_image.response.body.drive_url}"
+          - otherwise:
+              steps:
+                - step: update_failed
+                  action: run_contract
+                  inputs:
+                    contract: ./update-sheet.yaml
+                    run: update_sheet
+                    run_inputs:
+                      sheet_row: "{event.correlation.context.sheet_row}"
+                      media_prompt: "{event.correlation.context.media_prompt}"
+                      status: failed
+                      request_id: "{event.body.request_id}"
+                      drive_url: ""
+                      drive_file_id: ""
+                      fal_status: "{event.body.status}"
+                      error: "fal.ai generation failed"
+                - step: notify_failed
+                  action: run_contract
+                  inputs:
+                    contract: ./notify-slack.yaml
+                    run: notify_slack
+                    run_inputs:
+                      text: "fal.ai generation failed for request {event.body.request_id}"
+tests:
+  complete_fal_media:
+    execute: complete_fal_media

@@ -1,0 +1,74 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+run: append_production_row
+run_inputs:
+  media_prompt: {type: string, required: true}
+api:
+  name: Google Sheets
+  base_url: https://sheets.googleapis.com
+auth:
+  secret_arn: REPLACE_WITH_GOOGLE_AUTH_VAULT_SECRET_ARN
+routes:
+  write_header:
+    method: PUT
+    path: /v4/spreadsheets/{spreadsheet_id}/values/{range}
+    params:
+      spreadsheet_id: {type: string, in: path, required: true}
+      range: {type: string, in: path, required: true}
+      valueInputOption: {type: string, in: query, required: true}
+  append_row:
+    method: POST
+    path: /v4/spreadsheets/{spreadsheet_id}/values/{range}:append
+    params:
+      spreadsheet_id: {type: string, in: path, required: true}
+      range: {type: string, in: path, required: true}
+      valueInputOption: {type: string, in: query, required: true}
+      insertDataOption: {type: string, in: query, required: true}
+      includeValuesInResponse: {type: string, in: query, required: true}
+flows:
+  append_production_row:
+    steps:
+      - step: write_header
+        action: write_header
+        inputs:
+          spreadsheet_id: "REPLACE_WITH_GOOGLE_SPREADSHEET_ID"
+          range: "Sheet1!A1:H1"
+          valueInputOption: RAW
+          body:
+            range: "Sheet1!A1:H1"
+            majorDimension: ROWS
+            values:
+              - - topic
+                - media_prompt
+                - status
+                - request_id
+                - drive_url
+                - drive_file_id
+                - fal_status
+                - error
+      - step: append
+        action: append_row
+        inputs:
+          spreadsheet_id: "REPLACE_WITH_GOOGLE_SPREADSHEET_ID"
+          range: "Sheet1!A:H"
+          valueInputOption: RAW
+          insertDataOption: INSERT_ROWS
+          includeValuesInResponse: "true"
+          body:
+            majorDimension: ROWS
+            values:
+              - - "Create a short educational visual about how a solar eclipse happens."
+                - "{input.media_prompt}"
+                - queued
+                - ""
+                - ""
+                - ""
+                - ""
+                - ""
+    outputs:
+      sheet_row: {type: string, from: append.response.body.updates.updatedRange}
+tests:
+  append_production_row:
+    execute: append_production_row
+    expect: {write_header: 200, append: 200}

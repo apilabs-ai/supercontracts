@@ -1,0 +1,41 @@
+contract:
+  watermark: apilabs
+  version: "1.0"
+
+run: save_media
+
+run_inputs:
+  source_url: {type: string, required: true, description: "Completed provider media URL (public HTTPS)"}
+  filename: {type: string, required: true, description: "Unique output filename, including extension"}
+  mime_type: {type: string, required: true, description: "Media MIME type, for example image/png"}
+
+api:
+  name: Google Drive
+  base_url: https://www.googleapis.com
+auth:
+  secret_arn: REPLACE_WITH_GOOGLE_AUTH_VAULT_SECRET_ARN
+
+routes:
+  upload_to_drive:
+    method: POST
+    path: /upload/drive/v3/files
+    request:
+      encoding: remote_media_to_drive
+
+flows:
+  save_media:
+    steps:
+      - step: save
+        action: upload_to_drive
+        inputs:
+          source_url: "{input.source_url}"
+          folder_id: "REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID"
+          filename: "{input.filename}"
+          mime_type: "{input.mime_type}"
+    outputs:
+      drive_file_id: {type: string, from: save.response.body.id}
+      drive_url: {type: string, from: save.response.body.url}
+
+tests:
+  save_media:
+    execute: save_media
